@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مرصد</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1b2733;--mute:#67768a;--line:#d9dfe6;--acc:#0f766e;--cbg:#15131f;--cp:#1d1a2b;--cl:#2c2840;--cink:#efeaf5;--cm:#9a93b3;--gold:#e0b97e;--gi:#2a1d08;--them:#27233a;--err:#ef6a6a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mute:#8d9bad;--line:#2a3643;--acc:#2dd4bf}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.6}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.view{display:none;height:100%;flex-direction:column}.view.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:22px;user-select:none;-webkit-user-select:none}.logo b{color:var(--acc)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.tab{white-space:nowrap;padding:5px 14px;border-radius:99px;color:var(--mute);border:1px solid var(--line)}.tab.on{background:var(--ink);color:var(--card)}
+.feed{flex:1;overflow-y:auto;padding:14px 18px}.art{padding:14px 0;border-bottom:1px solid var(--line)}
+.art small{color:var(--acc)}.art h3{font-size:18px;line-height:1.45}.art p{color:var(--mute);font-size:14px}
+.pv{background:var(--cbg);color:var(--cink)}
+#lock,#auth{align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center}
+.dots{display:flex;gap:14px;direction:ltr}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}.dots i.f{background:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;direction:ltr}
+.pad button{height:62px;border-radius:50%;background:var(--cp);border:1px solid var(--cl);font-size:22px}
+.err{color:var(--err);font-size:14px;min-height:22px}.ok{color:var(--gold);font-size:14px}
+.link{color:var(--cm);padding:8px}
+.fld{width:100%;max-width:320px;padding:12px 16px;border-radius:12px;border:1px solid var(--cl);background:var(--cp);color:var(--cink)}
+.go{background:var(--gold);color:var(--gi);padding:11px 28px;border-radius:99px;font-weight:700}
+.hd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--cp);border-bottom:1px solid var(--cl)}
+.hd .t{flex:1;min-width:0}.hd h2{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.hd small{color:var(--gold);font-size:12px;display:block;min-height:16px}
+.btn{padding:6px 12px;border-radius:10px;border:1px solid var(--cl);font-size:14px}.btn.x{background:var(--err);border-color:var(--err);color:#fff}
+.sbox{padding:12px 14px}.sbox input{width:100%;padding:12px 18px;border-radius:99px;border:1px solid var(--cl);background:var(--cp);color:var(--cink)}
+.list{flex:1;overflow-y:auto}.sec{padding:10px 18px 4px;color:var(--gold);font-size:13px}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 18px;text-align:start}.row:active{background:var(--cp)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--gi);display:grid;place-items:center;font-weight:800;flex:none}
+.row b{flex:1}.dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.empty{margin:48px auto;text-align:center;color:var(--cm);max-width:270px}
+.menu{display:none;gap:8px;padding:8px 14px;background:var(--cp);border-bottom:1px solid var(--cl);flex-wrap:wrap}.menu.on{display:flex}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:78%;padding:8px 13px;border-radius:18px;word-break:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-start;background:var(--gold);color:var(--gi)}.m.them{align-self:flex-end;background:var(--them)}
+.m time{display:block;font-size:11px;opacity:.7}
+.send{display:flex;gap:8px;padding:10px 14px;background:var(--cp);border-top:1px solid var(--cl)}
+.send input{flex:1;min-width:0;padding:11px 16px;border-radius:99px;border:1px solid var(--cl);background:var(--cbg);color:var(--cink)}
+.send button{background:var(--gold);color:var(--gi);padding:0 20px;border-radius:99px;font-weight:700}.send button:disabled,.send input:disabled{opacity:.5}
+.set{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.set h3{color:var(--gold);font-size:14px;font-weight:500;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{padding:6px 14px;border-radius:99px;border:1px solid var(--cl)}.seg button.on{background:var(--gold);color:var(--gi);border-color:var(--gold)}
+.card{background:var(--cp);border:1px solid var(--cl);border-radius:14px;padding:12px 14px}
+.card p{color:var(--cm);font-size:13px;margin-bottom:8px}
+
+.tr{display:flex;align-items:center;gap:10px}.date{color:var(--mute);font-size:13px}
+#refresh{font-size:20px;padding:2px 8px;color:var(--acc)}
+.nnote{background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:8px}
+.nart{display:flex;flex-direction:row-reverse;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.nart .nb{flex:1;min-width:0}.nart img{width:92px;height:92px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.nart small,.meta{color:var(--acc);font-size:12px;font-weight:600}
+.nart h3{font-size:17px;line-height:1.45;margin:2px 0}.nart p{color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nart.hero{flex-direction:column;gap:8px}.nart.hero img{width:100%;height:200px}.nart.hero h3{font-size:21px}
+.skel{height:86px;margin:14px 0;border-radius:10px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sk 1.2s infinite linear}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.bk{color:var(--acc);padding:4px 8px;font-weight:600}
+#art h1{font-size:24px;line-height:1.45;margin:6px 0 12px}#art p{color:var(--ink);line-height:1.9;margin-bottom:18px}
+.aimg{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.rd{background:var(--acc);color:#fff;padding:12px 22px;border-radius:99px;font-weight:700}
+</style>
+</head>
+<body>
+<main id="news" class="view on"><div class="top"><div class="logo" id="logo">مر<b>صد</b></div><div class="tr"><span class="date" id="date"></span><button id="refresh" aria-label="تحديث">↻</button></div></div><div class="tabs" id="tabs"></div><div class="feed" id="feed"></div></main>
+
+<section id="art" class="view"><div class="top"><button class="bk" id="aB">رجوع ›</button></div><div class="feed"><img id="aI" class="aimg" alt="" hidden referrerpolicy="no-referrer"><small id="aM" class="meta"></small><h1 id="aT"></h1><p id="aD"></p><button class="rd" id="aO">قراءة المقال كاملًا ↗</button></div></section>
+
+<section id="lock" class="view pv"><h2 id="lt"></h2><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div><div class="err" id="lerr"></div><div class="pad" id="pad"></div><button class="link" id="lback">رجوع</button></section>
+
+<section id="auth" class="view pv"><h2 id="at">تسجيل الدخول</h2>
+<input class="fld" id="un" placeholder="اسم المستخدم (إنجليزي)" autocomplete="off" hidden>
+<input class="fld" id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="off">
+<input class="fld" id="pw" type="password" placeholder="كلمة السر (6 أحرف فأكثر)" autocomplete="off">
+<div class="err" id="aerr"></div><button class="go" id="ago">دخول</button><button class="link" id="asw">ليس لدي حساب</button><button class="link" id="aback">رجوع للأخبار</button></section>
+
+<section id="list" class="view pv"><div class="hd"><div class="t"><h2>المحادثات</h2></div><button class="btn" id="gear">الإعدادات</button><button class="btn x" id="x1">خروج سريع</button></div>
+<div class="sbox"><input id="q" placeholder="ابحث عن شخص باسم المستخدم" autocomplete="off"></div><div class="err" id="lne" style="padding:0 18px"></div><div class="list" id="lst"></div></section>
+
+<section id="conv" class="view pv"><div class="hd"><button class="btn" id="cb">رجوع</button><div class="t"><h2 id="cn"></h2><small id="csub"></small></div><button class="btn" id="cm">⋯</button><button class="btn x" id="x2">خروج سريع</button></div>
+<div class="menu" id="menu"><button class="btn" id="mblock">حظر</button><button class="btn" id="mrep">إبلاغ</button><button class="btn" id="mclr">مسح المحادثة عندي</button></div>
+<div class="msgs" id="msgs"></div><div class="err" id="cerr" style="padding:0 18px"></div>
+<form class="send" id="sf"><input id="txt" placeholder="اكتب رسالة" autocomplete="off"><button type="submit" id="sb">إرسال</button></form></section>
+
+<section id="settings" class="view pv"><div class="hd"><button class="btn" id="sback">رجوع</button><div class="t"><h2>الإعدادات</h2></div><button class="btn x" id="x3">خروج سريع</button></div>
+<div class="set">
+ <div class="card"><h3>الرسائل المؤقتة</h3><p>الرسائل الجديدة التي ترسلها تختفي عند الطرفين بعد المدة المحددة.</p><div class="seg" id="ttl"></div></div>
+ <div class="card"><h3>الرموز</h3><p>رمز التمويه يفتح قائمة محادثات فارغة ظاهريًا، لاستخدامه لو أُجبرت على فتح التطبيق.</p><div class="seg"><button id="cpin">تغيير الرمز</button><button id="dpin">رمز التمويه</button></div><div class="ok" id="sm"></div></div>
+ <div class="card"><h3>المسح التلقائي</h3><p>مسح مفاتيح التشفير والرمز من الجهاز بعد 5 محاولات رمز خاطئة. تنبيه: بعد المسح لا تُفتح الرسائل القديمة.</p><div class="seg" id="wipe"></div></div>
+ <div class="card"><h3>الحساب</h3><div class="seg"><button id="so">تسجيل خروج</button><button id="del" style="color:var(--err)">حذف الحساب</button></div></div>
+</div></section>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,deleteUser,EmailAuthProvider,reauthenticateWithCredential} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,setDoc,getDoc,getDocs,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ====== إعدادات Firebase (مشروع News) ====== */
+const firebaseConfig={apiKey:"AIzaSyBwmA2iboCKOufQPq9fEivUGaG08konINc",authDomain:"news-c35bc.firebaseapp.com",projectId:"news-c35bc",appId:"1:634294369395:web:c556d1011deb8d2431fe06"};
+/* =========================================== */
+
+const $=id=>document.getElementById(id);
+const show=id=>document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let app,auth,db,me=null,K=null,unL=null,unC=null,unM=null,cur=null,decoy=false,tick=null;
+try{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}catch(e){}
+try{window.Capacitor?.Plugins?.PrivacyScreen?.enable()}catch(e){}
+
+/* ---------- الأخبار الحقيقية ---------- */
+const cats=['الكل','محلي','اقتصاد','رياضة','تقنية','صحة'];
+const G=q=>'https://news.google.com/rss/search?q='+encodeURIComponent(q)+'&hl=ar&gl=JO&ceid=JO:ar';
+const FEEDS={'الكل':['https://feeds.bbci.co.uk/arabic/rss.xml','بي بي سي عربي'],'محلي':[G('الأردن when:2d'),''],'اقتصاد':[G('اقتصاد when:2d'),''],'رياضة':[G('رياضة when:2d'),''],'تقنية':[G('تقنية when:2d'),''],'صحة':[G('صحة when:2d'),'']};
+const FALLBACK=[['اقتصاد','أسعار النفط تستقر قبل اجتماع المنتجين','تراجعت التقلبات في الأسواق مع ترقب القرارات المنتظرة.'],['تقنية','شركات الذكاء الاصطناعي تتسابق على الأجهزة المحمولة','موجة جديدة من الهواتف تعتمد على نماذج تعمل داخل الجهاز.'],['رياضة','الجولة الحاسمة في الدوري تنتهي بتعادل مثير','فريقان يتقاسمان النقاط ويؤجلان حسم اللقب.'],['صحة','دراسة: المشي اليومي يحسّن جودة النوم','باحثون يوصون بثلاثين دقيقة يوميًا.']].map(a=>({src:a[0],title:a[1],desc:a[2],date:'',img:'',link:''}));
+let cat='الكل',reqId=0;
+const plain=h=>{try{return(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
+function parseXML(txt){
+  const x=new DOMParser().parseFromString(txt,'text/xml');
+  return [...x.querySelectorAll('item')].map(i=>{
+    const g=t=>{const e=i.getElementsByTagName(t)[0];return e?e.textContent:''};
+    const th=i.getElementsByTagName('media:thumbnail')[0],en=i.getElementsByTagName('enclosure')[0];
+    return{title:plain(g('title')),link:g('link').trim(),desc:plain(g('description')),date:g('pubDate'),src:plain(g('source')),
+      img:(th&&th.getAttribute('url'))||(en&&/image/.test(en.getAttribute('type')||'')&&en.getAttribute('url'))||''};
+  });
+}
+async function tfetch(url,ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('http');return r}finally{clearTimeout(t)}}
+const nonEmpty=a=>{if(!a.length)throw new Error('empty');return a};
+async function getFeed(url){
+  try{return nonEmpty(parseXML(await(await tfetch(url)).text()))}catch(e){}
+  try{const j=await(await tfetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url))).json();
+    if(j.status==='ok')return nonEmpty(j.items.map(i=>({title:plain(i.title),link:i.link,desc:plain(i.description),date:i.pubDate,img:i.thumbnail||(i.enclosure&&i.enclosure.link)||'',src:''})))}catch(e){}
+  return nonEmpty(parseXML(await(await tfetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url))).text()));
+}
+function norm(i){let t=i.title,s=i.src;const k=t.lastIndexOf(' - ');if(!s&&k>15){s=t.slice(k+3);t=t.slice(0,k)}return{...i,title:t,src:s||''}}
+function ago(d){const t=Date.parse(d);if(!t)return '';const m=Math.max(1,Math.round((Date.now()-t)/60000));if(m<60)return 'منذ '+m+' دقيقة';const h=Math.round(m/60);if(h<24)return 'منذ '+h+' ساعة';return 'منذ '+Math.round(h/24)+' يوم'}
+const imgOk=u=>/^https?:\/\//.test(u||'');
+function skel(){$('feed').innerHTML='<div class="skel"></div>'.repeat(6)}
+function render(items,note,keep){
+  const f=$('feed');f.innerHTML='';
+  if(note){const n=document.createElement('div');n.className='nnote';n.textContent=note;f.appendChild(n)}
+  items.forEach((a,i)=>{
+    const el=document.createElement('article');el.className='nart'+(i===0?' hero':'');
+    if(imgOk(a.img)){const im=document.createElement('img');im.loading='lazy';im.referrerPolicy='no-referrer';im.alt='';im.src=a.img;im.onerror=()=>im.remove();el.appendChild(im)}
+    const b=document.createElement('div');b.className='nb';
+    const sm=document.createElement('small');sm.textContent=[a.src,ago(a.date)].filter(Boolean).join(' · ');
+    const h=document.createElement('h3');h.textContent=a.title;b.append(sm,h);
+    if(a.desc){const p=document.createElement('p');p.textContent=a.desc;b.appendChild(p)}
+    el.appendChild(b);el.onclick=()=>openArt(a);f.appendChild(el);
+  });
+  if(!keep)f.scrollTop=0;
+}
+async function loadCat(force,silent){
+  const c=cat,id=++reqId;let cache=null;
+  try{cache=JSON.parse(ls.get('nc_'+c))}catch(e){}
+  const fresh=cache&&Date.now()-cache.t<600000;
+  if(cache&&!force)render(cache.items);else if(!silent)skel();
+  if(fresh&&!force)return;
+  try{
+    const [url,def]=FEEDS[c];
+    const items=(await getFeed(url)).map(norm).filter(a=>a.title).slice(0,30);
+    items.forEach(a=>{if(!a.src)a.src=def;if(url.includes('news.google.com'))a.desc=''});
+    if(!items.length)throw new Error('empty');
+    ls.set('nc_'+c,JSON.stringify({t:Date.now(),items}));
+    if(id===reqId){if(silent&&cache&&cache.items[0]&&cache.items[0].title===items[0].title)return;render(items,'',silent)}
+  }catch(e){
+    if(id!==reqId||silent)return;
+    if(cache)render(cache.items,'تعذّر التحديث، يُعرض آخر محتوى محفوظ');
+    else render(FALLBACK,'تعذّر الاتصال بمصادر الأخبار');
+  }
+}
+function renderTabs(){
+  $('tabs').innerHTML=cats.map(c=>`<button class="tab${c===cat?' on':''}" data-c="${c}">${c}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderTabs();loadCat(false)});
+}
+function drawNews(){renderTabs();loadCat(false)}
+function openArt(a){
+  $('aT').textContent=a.title;$('aM').textContent=[a.src,ago(a.date)].filter(Boolean).join(' · ');
+  $('aD').textContent=a.desc||'';$('aD').hidden=!a.desc;
+  const im=$('aI');if(imgOk(a.img)){im.src=a.img;im.hidden=false}else im.hidden=true;
+  $('aO').hidden=!a.link;$('aO').onclick=()=>{try{window.open(a.link,'_blank','noopener')}catch(e){}};
+  show('art');
+}
+$('aB').onclick=()=>show('news');
+$('refresh').onclick=()=>loadCat(true);
+$('date').textContent=new Date().toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+drawNews();
+setInterval(()=>{if(!document.hidden&&$('news').classList.contains('on'))loadCat(true,true)},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('news').classList.contains('on'))loadCat(false,true)});
+let taps=0,tt;$('logo').onclick=()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;openLock()}};
+
+/* ---------- الرمز ---------- */
+let buf='',mode='enter',first='',target='pin',ret=null;
+function openLock(){buf='';first='';target='pin';ret=null;mode=ls.get('pin')?'enter':'create';lt();show('lock')}
+function startSet(t,r){buf='';first='';target=t;ret=r;mode='create';lt();show('lock')}
+function lt(){$('lt').textContent=mode==='enter'?'أدخل الرمز':mode==='confirm'?'أعد إدخال الرمز':(target==='dpin'?'اختر رمز التمويه':'اختر رمزًا من 4 أرقام');$('lerr').textContent='';dots()}
+const dots=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<buf.length));
+function lerr(t){buf='';dots();$('lerr').textContent=t}
+function wipeAll(){try{signOut(auth)}catch(e){}try{localStorage.clear()}catch(e){}me=null;K=null;leave()}
+function press(k){
+  if(k==='⌫'){buf=buf.slice(0,-1);dots();return}
+  if(!k||buf.length>=4)return;buf+=k;dots();if(buf.length<4)return;
+  setTimeout(()=>{
+    if(mode==='enter'){
+      const p=ls.get('pin'),d=ls.get('dpin');
+      if(buf===p){ls.set('fails','0');decoy=false;afterPin()}
+      else if(d&&buf===d){ls.set('fails','0');decoy=true;afterPin()}
+      else{const f=(+ls.get('fails')||0)+1;ls.set('fails',String(f));if(ls.get('wipe')==='1'&&f>=5){wipeAll();return}lerr('الرمز غير صحيح')}
+    }else if(mode==='create'){first=buf;buf='';mode='confirm';lt()}
+    else if(buf===first){
+      const other=ls.get(target==='pin'?'dpin':'pin');
+      if(other&&buf===other)return(mode='create',first='',lerr('هذا الرمز مستخدم، اختر غيره'));
+      ls.set(target,buf);if(ret){const r=ret;ret=null;r()}else{decoy=false;afterPin()}
+    }else{mode='create';first='';lerr('الرمزان غير متطابقين')}
+  },120);
+}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>`<button data-k="${k}"${k?'':' style="visibility:hidden"'}>${k}</button>`).join('');
+$('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>press(b.dataset.k));
+$('lback').onclick=()=>ret?(ret=null,show('settings')):show('news');
+
+/* ---------- الدخول ---------- */
+let signup=false;
+function afterPin(){decoy?startList():(me?startList():(setAuthMode(false),show('auth')))}
+function setAuthMode(s){signup=s;$('un').hidden=!s;$('at').textContent=s?'إنشاء حساب':'تسجيل الدخول';$('ago').textContent=s?'إنشاء':'دخول';$('asw').textContent=s?'لدي حساب':'ليس لدي حساب';$('aerr').textContent=''}
+$('asw').onclick=()=>setAuthMode(!signup);$('aback').onclick=()=>show('news');
+const AE={'auth/email-already-in-use':'هذا البريد مسجّل مسبقًا','auth/weak-password':'كلمة السر ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد غير صالح','auth/invalid-credential':'البريد أو كلمة السر غير صحيحة','auth/operation-not-allowed':'فعّل Email/Password من Authentication في Firebase','permission-denied':'لا توجد صلاحية: تأكد من نشر Rules في Firestore','failed-precondition':'أنشئ قاعدة Firestore أولًا','unavailable':'تعذّر الاتصال بـ Firebase','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'مفتاح Firebase غير صحيح'};
+let busy=false;
+$('ago').onclick=async()=>{
+  $('aerr').textContent='';const em=$('em').value.trim(),pw=$('pw').value,un=$('un').value.trim();let created=null;
+  try{
+    if(signup){
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(un))return $('aerr').textContent='اسم المستخدم: 3 إلى 20 حرفًا إنجليزيًا أو أرقام أو _';
+      busy=true;
+      const c=await createUserWithEmailAndPassword(auth,em,pw);created=c.user;
+      const taken=await getDocs(query(collection(db,'users'),where('nameLower','==',un.toLowerCase()),limit(1)));
+      if(!taken.empty){await deleteUser(created);created=null;busy=false;return $('aerr').textContent='اسم المستخدم مأخوذ، جرّب اسمًا آخر'}
+      await setDoc(doc(db,'users',created.uid),{name:un,nameLower:un.toLowerCase(),pub:(await keys(created.uid)).pub});
+      busy=false;created=null;me=auth.currentUser;startList();
+    }else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(e){
+    busy=false;if(created){try{await deleteUser(created)}catch(_){}}
+    $('aerr').textContent=AE[e.code]||('تعذّر الدخول ('+(e.code||'خطأ')+')');
+  }
+};
+onAuthStateChanged(auth,async u=>{
+  me=u;
+  if(u){try{const k=await keys(u.uid);const s=await getDoc(doc(db,'users',u.uid));if(s.exists()&&s.data().pub!==k.pub)await setDoc(doc(db,'users',u.uid),{pub:k.pub},{merge:true})}catch(e){}
+    if(!busy&&$('auth').classList.contains('on'))startList()}
+});
+
+/* ---------- التشفير ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const EC={name:'ECDH',namedCurve:'P-256'};
+async function keys(uid){
+  if(K&&K.uid===uid)return K;
+  const j=ls.get('k_'+uid);
+  if(j){const o=JSON.parse(j);K={uid,pub:o.pub,priv:await crypto.subtle.importKey('jwk',o.priv,EC,false,['deriveKey'])};return K}
+  const kp=await crypto.subtle.generateKey(EC,true,['deriveKey']);
+  const priv=await crypto.subtle.exportKey('jwk',kp.privateKey),pub=b64(await crypto.subtle.exportKey('raw',kp.publicKey));
+  ls.set('k_'+uid,JSON.stringify({priv,pub}));K={uid,pub,priv:kp.privateKey};return K;
+}
+const sk=async pub=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',unb(pub),EC,false,[])},K.priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const encT=async(key,t)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(t)))}};
+const decT=async(key,m)=>{try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(m.iv)},key,unb(m.ct)))}catch(e){return '🔒 تعذّر فك التشفير'}};
+
+/* ---------- قائمة المحادثات ---------- */
+const nameCache={};
+async function profile(uid){if(nameCache[uid])return nameCache[uid];const s=await getDoc(doc(db,'users',uid));return nameCache[uid]=s.exists()?{id:uid,...s.data()}:{id:uid,name:'مستخدم',pub:''}}
+function row(p,dot,onClick){const b=document.createElement('button');b.className='row';const a=document.createElement('div');a.className='av';a.textContent=(p.name||'?')[0].toUpperCase();const n=document.createElement('b');n.textContent=p.name||'مستخدم';b.append(a,n);if(dot){const d=document.createElement('span');d.className='dot';b.appendChild(d)}b.onclick=onClick;return b}
+function startList(){
+  show('list');$('q').value='';$('lne').textContent='';$('gear').hidden=decoy;
+  if(unL){unL();unL=null}
+  if(decoy){$('lst').innerHTML='<div class="empty">لا توجد محادثات.</div>';return}
+  unL=onSnapshot(query(collection(db,'chats'),where('members','array-contains',me.uid)),async s=>{
+    if($('q').value.trim())return;
+    const docs=s.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const box=$('lst');box.innerHTML='';
+    if(!docs.length){box.innerHTML='<div class="empty">لا توجد محادثات. ابحث عن شخص باسم المستخدم لتبدأ.</div>';return}
+    box.innerHTML='<div class="sec">محادثاتك</div>';
+    for(const c of docs){const id=c.members.find(m=>m!==me.uid);if(!id)continue;const p=await profile(id);
+      const unread=c.lastFrom&&c.lastFrom!==me.uid&&(c.ts||0)>((c.seen||{})[me.uid]||0);
+      box.appendChild(row(p,unread,()=>openConv(p)))}
+  },()=>$('lne').textContent='تعذّر تحميل المحادثات');
+}
+let st;$('q').oninput=()=>{clearTimeout(st);const v=$('q').value.trim().toLowerCase();if(!v){startList();return}
+  st=setTimeout(async()=>{
+    const box=$('lst');if(decoy){box.innerHTML='<div class="empty">لا يوجد مستخدم بهذا الاسم.</div>';return}
+    const r=await getDocs(query(collection(db,'users'),where('nameLower','>=',v),where('nameLower','<=',v+'\uf8ff'),limit(10)));
+    box.innerHTML='';const res=r.docs.filter(d=>d.id!==me.uid);
+    if(!res.length){box.innerHTML='<div class="empty">لا يوجد مستخدم بهذا الاسم.</div>';return}
+    box.innerHTML='<div class="sec">نتائج البحث</div>';res.forEach(d=>{const p={id:d.id,...d.data()};nameCache[p.id]=p;box.appendChild(row(p,false,()=>openConv(p)))});
+  },300)};
+
+/* ---------- المحادثة ---------- */
+const hhmm=ts=>new Date(ts).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+async function openConv(p){
+  if(!p.pub){alert('هذا المستخدم لم يُكمل إعداد حسابه بعد');return}
+  const cid=[me.uid,p.id].sort().join('_');
+  cur={cid,p,key:await sk(p.pub),meta:{},items:[],lastTyping:0};
+  $('cn').textContent=p.name;$('msgs').innerHTML='';$('cerr').textContent='';$('menu').classList.remove('on');show('conv');
+  unsub();
+  unC=onSnapshot(doc(db,'chats',cid),s=>{if(!cur)return;cur.meta=s.exists()?s.data():{};head();draw();markSeen()});
+  unM=onSnapshot(query(collection(db,'chats',cid,'m'),orderBy('ts')),async s=>{
+    const c=cur;if(!c)return;const items=[];
+    for(const d of s.docs){const m=d.data();items.push({id:d.id,m,t:await decT(c.key,m)})}
+    if(cur!==c)return;cur.items=items;draw();markSeen();
+  },()=>$('cerr').textContent='تعذّر تحميل الرسائل');
+  tick=setInterval(()=>{head();draw()},3000);
+}
+function unsub(){if(unC){unC();unC=null}if(unM){unM();unM=null}clearInterval(tick)}
+function head(){
+  if(!cur)return;const b=cur.meta.blockedBy,ty=(cur.meta.typing||{})[cur.p.id]||0;
+  $('csub').textContent=b?'المحادثة محظورة':(Date.now()-ty<5000?'يكتب…':'');
+  const off=!!b;$('txt').disabled=off;$('sb').disabled=off;
+  $('mblock').hidden=!!(b&&b!==me.uid);$('mblock').textContent=b===me.uid?'إلغاء الحظر':'حظر';
+}
+function draw(){
+  if(!cur)return;const box=$('msgs');const now=Date.now(),clr=+ls.get('clr_'+cur.cid)||0;
+  const seenO=((cur.meta.seen||{})[cur.p.id])||0;
+  const vis=cur.items.filter(({m})=>m.ts>clr&&!(m.exp&&m.exp<now));
+  cur.items.forEach(({id,m})=>{if(m.exp&&m.exp<now&&m.from===me.uid)deleteDoc(doc(db,'chats',cur.cid,'m',id)).catch(()=>{})});
+  const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML='';if(!vis.length)box.innerHTML='<div class="empty">ابدأ المحادثة. الرسائل مشفّرة من طرف لطرف.</div>';
+  vis.forEach(({id,m,t})=>{
+    const d=document.createElement('div');const mine=m.from===me.uid;d.className='m '+(mine?'me':'them');d.textContent=t;
+    const tm=document.createElement('time');tm.textContent=hhmm(m.ts)+(m.exp?' ⏱':'')+(mine?(seenO>=m.ts?' ✓✓':' ✓'):'');d.appendChild(tm);
+    if(mine)d.onclick=()=>{if(confirm('حذف هذه الرسالة عند الطرفين؟'))deleteDoc(doc(db,'chats',cur.cid,'m',id)).catch(()=>$('cerr').textContent='تعذّر الحذف')};
+    box.appendChild(d);
+  });
+  if(atEnd||vis.length<2)box.scrollTop=box.scrollHeight;
+}
+function markSeen(){
+  if(!cur||document.hidden)return;
+  const last=cur.items.filter(i=>i.m.from!==me.uid).pop();
+  const mine=((cur.meta.seen||{})[me.uid])||0;
+  if(last&&last.m.ts>mine)setDoc(doc(db,'chats',cur.cid),{seen:{[me.uid]:Date.now()}},{merge:true}).catch(()=>{});
+}
+$('txt').oninput=()=>{if(!cur||Date.now()-cur.lastTyping<3000)return;cur.lastTyping=Date.now();setDoc(doc(db,'chats',cur.cid),{typing:{[me.uid]:Date.now()}},{merge:true}).catch(()=>{})};
+$('sf').onsubmit=async e=>{
+  e.preventDefault();const v=$('txt').value.trim();if(!v||!cur)return;$('txt').value='';$('cerr').textContent='';
+  const ttl=+ls.get('ttl')||0,ts=Date.now();
+  try{
+    await setDoc(doc(db,'chats',cur.cid),{members:[me.uid,cur.p.id],ts,lastFrom:me.uid,seen:{[me.uid]:ts},typing:{[me.uid]:0}},{merge:true});
+    await addDoc(collection(db,'chats',cur.cid,'m'),{from:me.uid,ts,...(ttl?{exp:ts+ttl*1000}:{}),...await encT(cur.key,v)});
+  }catch(err){$('txt').value=v;$('cerr').textContent='تعذّر الإرسال (قد تكون المحادثة محظورة)'}
+};
+$('cm').onclick=()=>$('menu').classList.toggle('on');
+$('mblock').onclick=async()=>{if(!cur)return;const un=cur.meta.blockedBy===me.uid;
+  if(!un&&!confirm('حظر هذا المستخدم؟ لن يستطيع أحدكما الإرسال.'))return;
+  await setDoc(doc(db,'chats',cur.cid),{members:[me.uid,cur.p.id],blockedBy:un?null:me.uid},{merge:true}).catch(()=>{});$('menu').classList.remove('on')};
+$('mrep').onclick=async()=>{if(!cur||!confirm('الإبلاغ عن هذا المستخدم؟'))return;
+  try{await addDoc(collection(db,'reports'),{by:me.uid,against:cur.p.id,ts:Date.now()});$('cerr').textContent='';alert('تم إرسال البلاغ')}catch(e){$('cerr').textContent='تعذّر إرسال البلاغ'}$('menu').classList.remove('on')};
+$('mclr').onclick=()=>{if(!cur||!confirm('مسح المحادثة من جهازك فقط؟'))return;ls.set('clr_'+cur.cid,String(Date.now()));draw();$('menu').classList.remove('on')};
+$('cb').onclick=()=>{unsub();cur=null;startList()};
+
+/* ---------- الإعدادات ---------- */
+function seg(id,opts,key,def){
+  const cur_=ls.get(key)??def;$(id).innerHTML=opts.map(([l,v])=>`<button data-v="${v}" class="${String(cur_)===String(v)?'on':''}">${l}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ls.set(key,b.dataset.v);seg(id,opts,key,def)});
+}
+$('gear').onclick=()=>{
+  seg('ttl',[['إيقاف',0],['دقيقة',60],['ساعة',3600],['يوم',86400]],'ttl','0');
+  seg('wipe',[['إيقاف','0'],['تفعيل','1']],'wipe','0');$('sm').textContent='';show('settings');
+};
+$('sback').onclick=()=>startList();
+$('cpin').onclick=()=>startSet('pin',()=>{show('settings');$('sm').textContent='تم تغيير الرمز'});
+$('dpin').onclick=()=>startSet('dpin',()=>{show('settings');$('sm').textContent='تم حفظ رمز التمويه'});
+$('so').onclick=async()=>{await signOut(auth);leave()};
+$('del').onclick=async()=>{
+  if(!confirm('سيتم حذف حسابك نهائيًا ولا يمكن التراجع. متابعة؟'))return;
+  const pw=prompt('أدخل كلمة السر للتأكيد');if(!pw)return;
+  try{
+    const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw));
+    await deleteDoc(doc(db,'users',u.uid));await deleteUser(u);
+    try{localStorage.removeItem('k_'+u.uid)}catch(e){}
+    me=null;K=null;leave();
+  }catch(e){$('sm').className='err';$('sm').textContent='تعذّر الحذف: كلمة السر غير صحيحة أو انتهت الجلسة';}
+};
+
+/* ---------- خروج سريع ---------- */
+function leave(){unsub();if(unL){unL();unL=null}cur=null;buf='';decoy=false;cat='الكل';drawNews();show('news')}
+$('x1').onclick=leave;$('x2').onclick=leave;$('x3').onclick=leave;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('news').classList.contains('on'))leave()});
+</script>
+</body>
+</html>
